@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<title>Kruiswoordpuzzel woordenschat BB par 1 + 2</title>
+<style>
+  body { font-family: Arial, sans-serif; padding: 20px; }
+  table { border-collapse: collapse; margin-bottom: 20px; }
+  td { width: 28px; height: 28px; border: 1px solid #aaa; text-align: center; position: relative; }
+  input { width: 26px; height: 26px; text-align: center; border: none; font-size: 16px; text-transform: uppercase; }
+  .black { background: #000; }
+  .number { position: absolute; top: 0; left: 2px; font-size: 9px; }
+  .clues { margin-top: 20px; padding-left: 0; list-style: none; }
+</style>
+</head>
+<body>
+<h1>Kruiswoordpuzzel woordenschat BB par 1 + 2</h1>
+<p>Vul de woorden in. De omschrijvingen komen overeen met de nummers in het raster.</p>
+<div id="puzzle"></div>
+<div class="clues">
+  <h2>Horizontaal</h2>
+  <ul id="across"></ul>
+
+  <h2>Verticaal</h2>
+  <ul id="down"></ul>
+</div>
+<script>
+const words = [
+  {solution: "organisatie", clue: "De vereniging van mensen die samenwerken om een doel te bereiken"},
+  {solution: "model", clue: "Het voorbeeld van iets nieuws dat nog niet bestaat"},
+  {solution: "huidig", clue: "Van nu, van deze tijd"},
+  {solution: "versleten", clue: "Gebruikt en daardoor langzaam kapot gegaan"},
+  {solution: "fabrikant", clue: "Iemand die iets in grote aantallen maakt"},
+  {solution: "piek", clue: "Het hoogtepunt"},
+  {solution: "gemiddeld", clue: "Alle getallen bij elkaar opgeteld, gedeeld door dat aantal"},
+  {solution: "officieel", clue: "Echt, toegestaan"},
+  {solution: "niveau", clue: "De hoogte"},
+  {solution: "maximaal", clue: "Niet meer dan"},
+  {solution: "procent", clue: "Het honderdste deel"},
+  {solution: "kwart", clue: "Het vierde deel"},
+  {solution: "aansluiten", clue: "Ergens mee in contact komen"},
+  {solution: "regelmatig", clue: "Vaak"},
+  {solution: "vermijden", clue: "Voorkomen dat iets gebeurt"},
+  {solution: "hitte", clue: "De grote warmte"},
+  {solution: "vocht", clue: "De vloeistof"},
+  {solution: "geregeld", clue: "Vaak"},
+  {solution: "schade", clue: "De toestand dat iets kapot is"},
+  {solution: "reguleren", clue: "Ervoor zorgen dat iets op een bepaalde manier gebeurt"},
+  {solution: "vermelden", clue: "Noemen, opschrijven"},
+  {solution: "certificeren", clue: "Zeggen dat iets aan de eisen voldoet"},
+  {solution: "willekeurig", clue: "Toevallig"},
+  {solution: "gros", clue: "Het grootste deel"},
+  {solution: "generatie", clue: "De groep mensen van ongeveer dezelfde leeftijd"},
+  {solution: "allerminst", clue: "Helemaal niet"},
+  {solution: "pleiten", clue: "Argumenten geven"},
+  {solution: "maatschappelijk", clue: "Wat met de samenleving te maken heeft"},
+  {solution: "inspraak", clue: "De gelegenheid om je mening te laten horen en invloed te hebben"},
+  {solution: "besluitvorming", clue: "De manier waarop een beslissing wordt genomen"},
+  {solution: "overheid", clue: "De regering van een land, provincie of gemeente"},
+  {solution: "vergen", clue: "Nodig zijn"},
+  {solution: "aangaan", clue: "Ermee te maken hebben"},
+  {solution: "politicus", clue: "Iemand die in het bestuur van een land, provincie of stad werkt"},
+  {solution: "platform", clue: "De website waarop een groep mensen samenwerkt"},
+  {solution: "zelden", clue: "Bijna nooit"},
+  {solution: "steevast", clue: "Elke keer weer"},
+  {solution: "doordringen", clue: "Helemaal duidelijk worden"},
+  {solution: "visie", clue: "De mening"},
+  {solution: "element", clue: "Het onderdeel"},
+  {solution: "allesbehalve", clue: "Helemaal niet"},
+  {solution: "minister", clue: "Het lid van de regering"},
+  {solution: "staatssecretaris", clue: "De belangrijkste assistent van een minister"}
+];
+
+const size = 24;
+let grid = Array.from({length:size},()=>Array(size).fill(''));
+
+function placeWord(wordObj, direction, row, col){
+  const w=wordObj.solution.toUpperCase();
+  if(direction==='across') for(let i=0;i<w.length;i++) grid[row][col+i]=w[i];
+  else for(let i=0;i<w.length;i++) grid[row+i][col]=w[i];
+  wordObj.row=row; wordObj.col=col; wordObj.dir=direction;
+}
+
+placeWord(words[0],'across',12,2);
+
+for(let i=1;i<words.length;i++){
+  const wObj=words[i]; let placed=false;
+  for(let r=0;r<size&&!placed;r++){
+    for(let c=0;c<size&&!placed;c++){
+      const cell=grid[r][c]; if(!cell) continue;
+      const w=wObj.solution.toUpperCase();
+      for(let k=0;k<w.length;k++){
+        if(cell===w[k]){
+          if(r-k>=0 && r-k+w.length<=size){
+            let ok=true;
+            for(let j=0;j<w.length;j++){const ch=grid[r-k+j][c];if(ch&&ch!==w[j]){ok=false;break;}}
+            if(ok){placeWord(wObj,'down',r-k,c);placed=true;break;}
+          }
+          if(c-k>=0 && c-k+w.length<=size){
+            let ok=true;
+            for(let j=0;j<w.length;j++){const ch=grid[r][c-k+j];if(ch&&ch!==w[j]){ok=false;break;}}
+            if(ok){placeWord(wObj,'across',r,c-k);placed=true;break;}
+          }
+        }
+      }
+    }
+  }
+  if(!placed){
+    outer: for(let r=0;r<size;r++){
+      for(let c=0;c+wObj.solution.length<=size;c++){
+        let ok=true;
+        for(let j=0;j<wObj.solution.length;j++) if(grid[r][c+j]) ok=false;
+        if(ok){placeWord(wObj,'across',r,c);break outer;}
+      }
+    }
+  }
+}
+
+let cellNumbers=Array.from({length:size},()=>Array(size).fill(null));
+let num=1;
+words.forEach(w=>{
+  if(w.row != null && w.col != null){
+    const r=w.row, c=w.col;
+    if(cellNumbers[r][c]==null){
+      cellNumbers[r][c]=num;
+      w.number=num;
+      num++;
+    } else {
+      w.number=cellNumbers[r][c];
+    }
+  }
+});
+
+let html='<table>';
+for(let r=0;r<size;r++){html+='<tr>';for(let c=0;c<size;c++){const ch=grid[r][c];if(!ch){html+='<td class="black"></td>';continue;}const number=cellNumbers[r][c]?`<div class="number">${cellNumbers[r][c]}</div>`:'';html+=`<td>${number}<input maxlength="1" data-letter="${ch}"></td>`;}html+='</tr>';}html+='</table>';
+document.getElementById('puzzle').innerHTML=html;
+
+// Shuffle omschrijvingen
+function shuffleArray(array){for(let i=array.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[array[i],array[j]]=[array[j],array[i]];}return array;}
+
+const across=document.getElementById('across');
+const down=document.getElementById('down');
+let horiz=[],vert=[];
+words.filter(w=>w.number!=null).sort((a,b)=>a.number-b.number).forEach(w=>{
+  if(w.dir==='across') horiz.push(w);
+  else vert.push(w);
+});
+shuffleArray(horiz).forEach(w=>{const li=document.createElement('li');li.textContent=`${w.number} ${w.clue}`;across.appendChild(li);});
+shuffleArray(vert).forEach(w=>{const li=document.createElement('li');li.textContent=`${w.number} ${w.clue}`;down.appendChild(li);});
+
+const inputs=document.querySelectorAll('input');
+inputs.forEach(inp=>{inp.addEventListener('input',()=>{inp.value=inp.value.toUpperCase();inp.style.background=inp.value===inp.dataset.letter?'#b2ffb2':'#ffb2b2';});});
+</script>
+</body>
+</html>
